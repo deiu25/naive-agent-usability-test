@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1
+
+- `SKILL.md`: the description opens with when to use the test and what it is not for, and the method summary follows. Claude Code cuts each description in its skill listing (at 250 characters on one machine where this was measured), and the old one kept its triggers after character 405, so that listing showed only the start of the method. The description is now 564 characters, with the exclusions ending at character 248.
+
 ## 1.3.0
 
 Two corrections from the earlier tests: one about when to offer the test, one about checking the report.

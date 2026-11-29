@@ -1,9 +1,9 @@
 ---
 name: naive-agent-usability-test
-description: "Runs a usability test in which a context-free agent does a real employee's job in a web app through screenshots, mouse and keyboard only, while you moderate: an isolated copy of the app, the participant's ticket, a dry run of every step, two runs, gestures counted from the transcript, the database compared with its snapshot, every claim checked against code and data, and retests compared step by step. Use it in any stack when the user asks for a usability test with an agent, a new-hire or first-day test, where new people get stuck in an app, a flow measured in gestures, or how to read a retest after UX fixes; offer it beside a defect diagnosis when users say a screen does not work well without saying how, since the two answer different readings of the complaint. Not for bug hunting by an informed agent, expert heuristic reviews or proving a code change."
+description: "Usability test: a context-free agent does a new employee's job in a web app. For a new-hire or first-day test, where new people get stuck, a flow in gestures, or a retest after UX fixes. Not for bug hunting, expert reviews or proving a code change. Offer it beside a defect diagnosis when users say a screen works badly without saying how, since the two answer different readings of the complaint. Any stack: the agent uses an isolated copy through screenshots, mouse and keyboard only; you moderate, count its gestures and check every claim against code and data."
 license: MIT
 metadata:
-  version: "1.3.0"
+  version: "1.3.1"
   author: "Andrei Badulescu and contributors"
   source: "https://github.com/deiu25/naive-agent-usability-test"
   requires: "binary:python>=3.10"
