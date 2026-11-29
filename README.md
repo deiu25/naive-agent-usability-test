@@ -99,7 +99,7 @@ The participant is an agent. It reads the whole screen and is patient, so a plac
 
 The test shows where a newcomer gets stuck; why the people who already use the app avoid a flow stays outside it.
 
-The evidence so far comes from three flows of two applications (both PHP and SQL Server) and two browser drivers, one of them in two variants. Desktop, mobile and terminal apps are untried, and so are live sessions with a human participant.
+The evidence so far comes from four flows of three applications (two in PHP and SQL Server, one in Node.js and PostgreSQL) and two browser drivers, one of them in two variants. Desktop, mobile and terminal apps are untried, and so are live sessions with a human participant.
 
 ## Evaluation and maintenance
 

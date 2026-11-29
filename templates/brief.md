@@ -30,6 +30,10 @@ nobody to ask.} You work on a laptop.
 - You send no messages to anyone and bring no new data into the application.
 - You may use any help you find in the application: help buttons, guides, explanatory texts.
 - You have nobody to ask.
+- {Only when the flow continues outside the browser (a terminal, a desktop program, another device):}
+  Some steps can only be done {there}, which you cannot reach today. When you find such a step, do not try
+  it: write down exactly what you would do (the command or the action, and on which computer) and what you
+  expect it to do, and carry on.
 
 ## How you work (the rules of the test)
 

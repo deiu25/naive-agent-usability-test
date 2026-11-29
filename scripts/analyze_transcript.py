@@ -22,9 +22,10 @@ case-insensitive:
                      own text matching REGEX starts (or re-enters) the step its first group names, e.g.
                      "START STEP (\\d+)", which the brief asks it to write before each ticket step.
   --step-from NAME=HH:MM:SS  repeat once per step, in order: the gestures from that time (the transcript's
-                     UTC time column of actions.csv) belong to NAME. The fallback when the participant wrote
-                     its markers only in the final report: read the first gesture of each step off a first
-                     run without a split, by time and point. Only one of --step, --step-text, --step-from.
+                     UTC time column of actions.csv) belong to NAME. Any driver: for steps that share their
+                     way in (one menu or page leads to each), or markers written only in the final report,
+                     read each step's first gesture off a first run without a split, by time and point.
+                     Only one of --step, --step-text, --step-from.
                      A time earlier than the one before it is the next day's: a run may cross midnight.
   --help-open REGEX  a gesture matching it opens a help stretch; --help-close REGEX or an Escape key
                      closes it. Both ends count as help. Help is counted per step, inside the step totals.

@@ -16,10 +16,16 @@ artefacts, which go into the brief so they are not reported as problems.
 
 ## 1. Before choosing: the browser must reach the rig, and one look must be cheap
 
-A rig served on `localhost` is reachable only from a browser on the same machine. Before the first run:
-list the connected browsers (`list_connected_browsers` for Claude in Chrome) and check the one in use is on
-the rig's machine; then load the rig's login page in it and see that request in the app's server log. A
-browser on another machine needs the rig on an address it can reach, which reopens the isolation checklist.
+A rig served on `localhost` is reachable only from a browser on the same machine. Before the first run,
+prove the machine by the rig, not by the driver: load the rig's login page in the browser the participant
+will use and see that request in the rig's own log. A list of connected browsers (`list_connected_browsers`
+for Claude in Chrome) can mark a browser on another computer as local, because its flag compares the
+operating system only. When two browsers are listed, or the load "ended without loading a page" and the log
+shows nothing, look for the browser's process on the rig's machine (`tasklist /FI "IMAGENAME eq chrome.exe"`
+on Windows), ask the user to open one there, and select it by its id. A browser on another machine needs
+the rig on an address it can reach, which reopens the isolation checklist. The same check ends with one
+screenshot: a browser that loads the page can still time out on every capture while its window is
+minimized or behind others.
 
 Then take one look, with the driver's normal call, at the flow's heaviest page (the widest table, the
 longest list) and read the size of what came back. A run needs dozens of looks: above a few thousand
@@ -39,7 +45,11 @@ participant can see, so the user decides.
 - Gestures: `left_click`, `right_click`, `double_click`, `triple_click`, `type`, `key`, `scroll`,
   `left_click_drag`, `hover`, `scroll_to`. Looking: `screenshot`, `zoom`, `wait`.
 - Clean browser: log out, then on the login page clear the test origin's cookies, `localStorage` and
-  `sessionStorage` and read them back empty (`references/rig.md`, section 2, Browser state).
+  `sessionStorage` and read them back empty (`references/rig.md`, section 2, Browser state). The driver
+  withholds the values of `document.cookie` and `sessionStorage`, so read the three lengths.
+- Window: the participant's browser window stays in front and unminimized for the whole run, and nobody
+  clicks in it; a hidden window freezes screenshots and the run stalls. Ask the user for it before the
+  first run.
 - Counting: `scripts/analyze_transcript.py` (default driver).
 - Artefacts for the brief: the table in `references/rig.md`, section 6.
 

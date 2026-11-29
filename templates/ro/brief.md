@@ -28,6 +28,10 @@ aplicatia firmei si nu te-a instruit nimeni. {De ce n-ai pe cine intreba.} Lucre
 - Nu trimiti mesaje nimanui si nu aduci date noi in aplicatie.
 - Poti folosi orice ajutor gasesti in aplicatie: butoane de ajutor, ghiduri, texte explicative.
 - Nu ai pe cine intreba.
+- {Doar cand fluxul continua in afara browserului (un terminal, un program de pe calculator, alt
+  dispozitiv):} Unii pasi se fac doar {acolo}, unde azi nu ajungi. Cand dai de un asemenea pas, nu il
+  incerca: noteaza exact ce ai face (comanda sau actiunea, si pe ce calculator) si ce te astepti sa faca, si
+  mergi mai departe.
 
 ## Cum lucrezi (regulile testului)
 

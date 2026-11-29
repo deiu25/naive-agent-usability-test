@@ -47,8 +47,12 @@ Build each item from the code path of the ticket's steps, not from the list of p
 - **App copy**: the code under test served on its own port or host, separate from the instance other
   sessions or developers use, with its own error log you read after each run. Serve it through a front
   router that runs only the flow's entry points (anything else answers 403) and writes, per request, the
-  request's parameters and the code files it loaded (PHP: `get_included_files()` at shutdown; another stack:
-  its module list). The parameters are how an export is graded (its filters) and the files are the flow's
+  request's parameters and the code files it loaded (PHP: `get_included_files()` at shutdown; Node: a
+  `--require` hook that records the modules loaded, or the build's route list beside the request log;
+  another stack: its module list). The router listens on every loopback address the browser may resolve
+  the rig's name to (`127.0.0.1` and `::1`), proven with the participant's browser and not with curl: a
+  browser that tries `::1` first shows an error page where curl falls back without a word. The parameters
+  are how an export is graded (its filters) and the files are the flow's
   code path: intersect them with a search of the copied code for production hosts, addresses, linked-server
   names and mail servers; hits inside are cut, hits outside are off the path by evidence, not by page name.
   Intersect again after each run: a participant reaches code the dry run did not load.
@@ -60,7 +64,10 @@ Build each item from the code path of the ticket's steps, not from the list of p
 - **Upstream systems**: for every step, list what its button reads outside the app's own database (an
   ERP, a warehouse system, a nightly import, master data). Copy those records for the ticket's items or
   stub them. A local copy whose upstream tables lack columns the current code reads fails at the first
-  real step.
+  real step. A service whose absence switches production behaviour off belongs here too: a rate limiter, a
+  feature-flag service or a licence check that fails closed answers every action of the flow with an
+  error in a production build. Search the code for what fails closed in production, give each a local
+  stand-in that allows and logs, and see every action of the flow succeed once in the dry run.
 - **Outbound cut by construction**: mail server pointed at a closed local port, SMS and API keys
   removed or pointed at a sink, official number series replaced by a test series. Prove each cut in the
   dry run: trigger it once and see it fail or land in the sink.
@@ -89,7 +96,8 @@ Build each item from the code path of the ticket's steps, not from the list of p
   checksum), which catches a write the ticket never mentions.
 - **Browser state**: the app may keep a session, filters, columns or tabs in cookies, `localStorage` or
   `sessionStorage`. Before every run log out, clear all three for the test origin and read them back
-  empty on the login page (`document.cookie`, both storage lengths): closing and reopening a browser
+  empty on the login page (the length of `document.cookie` and of both storages; a driver may withhold
+  the values): closing and reopening a browser
   session can keep the profile, cookies included (`references/drivers.md`). A script cannot reach an
   `HttpOnly` cookie, so delete the rig's server-side sessions too; the old cookie then points at nothing.
   Otherwise the second participant inherits the first one's login or settings.

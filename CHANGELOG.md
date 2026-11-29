@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.0
+
+Corrections from a first test on a Node.js and PostgreSQL app whose flow continues in a terminal.
+
+- `references/drivers.md`: the browser's machine is proven by the rig's own request log, not by the driver's list, which can mark a browser on another computer as local because it compares the operating system only; on Windows a process list tells at once. The check ends with one screenshot, and the participant's window stays in front for the whole run: a minimized or hidden window times out on every capture. The clean-browser read-back reads the three lengths, since Claude in Chrome withholds the values of `document.cookie` and `sessionStorage`.
+- `references/rig.md`: the router listens on every loopback address the browser may resolve the rig's name to, proven with the participant's browser, because curl falls back from `::1` without a word while the browser shows an error page. A service whose absence switches production behaviour off, such as a rate limiter that fails closed, gets a local stand-in that allows and logs. The code path of a Node app is read from a `--require` hook or the build's route list.
+- `references/moderator.md`: steps that share their way in (one menu or record page leads to every step) are split by time, with any driver, because an element split counts each step's navigation to the step before it. Commands the participant writes down for steps outside the browser are graded on the command, where it runs, its order and its placeholders.
+- `templates/`: an optional first-day rule for a flow that continues outside the browser: the participant writes down what it would do there, and carries on.
+- `scripts/analyze_transcript.py`: the help text says `--step-from` serves any driver.
+- `README.md`: the evidence now covers four flows of three applications.
+
 ## 1.3.1
 
 - `SKILL.md`: the description opens with when to use the test and what it is not for, and the method summary follows. Claude Code cuts each description in its skill listing (at 250 characters on one machine where this was measured), and the old one kept its triggers after character 405, so that listing showed only the start of the method. The description is now 564 characters, with the exclusions ending at character 248.

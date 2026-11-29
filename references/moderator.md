@@ -45,9 +45,18 @@ before writing the patterns.
   (`--step-text "START STEP (\d+)"`) saves that work only when the participant writes it as it goes; in
   the first coordinate runs both participants wrote it in their final report alone. Help is counted by
   hand there, from the journal lines that name the help. The participant's step summaries are a fallback
-  only when they carry timestamps: a participant that writes its log at the end leaves none.
+  only when they carry timestamps: a participant that writes its log at the end leaves none. With any
+  driver, split by time when the steps share their way in (one menu, list or record page leads to every
+  step) or a step's only element of its own is its last gesture: an element split then counts each step's
+  navigation to the step before it. Take each step's first gesture after the previous step's outcome (a
+  confirmation, a saved record) off `actions.csv`, and apply the same rule to every run.
 - **Exports**: a file the ticket asks for is graded by its request in the rig's router log (the export
   action and its filters), never by the participant's word; the participant cannot open the file.
+- **Steps outside the browser**: where the brief has the participant write down what it would do in a
+  terminal, a desktop program or on another device, grade each written command on four points: the
+  command, where it runs, its order among the others, and whether its placeholders are understood. One
+  copied from a page the participant read counts as found; one it composed itself is its perception,
+  labelled like a claim (section 3).
 - **Help is its own column.** Actions spent reading in-app help are counted apart from actions spent
   searching on screen. Name the help's open and close elements before the runs too (`--help-open`,
   `--help-close`; an Escape key also closes); the script counts help per step, inside the step totals,
