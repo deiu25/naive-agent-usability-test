@@ -75,6 +75,13 @@ Every sentence of the participant's report of the form "the app does not X", "X 
 | perception | the code or the data shows the app does X; the participant believed otherwise | a clarity finding: "the participant believed...; the app does...; what would make it visible" |
 | unverified | neither code nor data settles it | listed as such, with the check that would settle it |
 
+A claim can hold three things, each labelled apart: the behaviour ("one alert per missing record"), the
+participant's count or list ("5 alerts"), and the premise it rests on ("these 9 were never sent").
+Confirming the behaviour in the code confirms neither of the others: a count or a list is checked in the
+rig's log or the transcript, never taken from the participant, and a premise is checked as a claim of its
+own. One report confirmed an alert from the code and wrote the participant's 5 beside it; the request log
+held 7 missing records, and the 9 orders the participant called never sent were all in it.
+
 How to look:
 
 - Read the code that actually runs on that path (the handler, its callers), not a comment or a plan.
@@ -102,7 +109,10 @@ what the test does not show.
 
 Your own sentences get the check the participant's claims get: a number, a duration or a "correct" in the
 report carries its source (the router log line, the query, `file:line`), and a sentence with none is
-checked or cut before the hand-over.
+checked or cut before the hand-over. A conclusion drawn from a data field (a date, a status, a quantity)
+takes the field's meaning from the code that writes or reads it, never from its name, and cites that line:
+one report concluded that no order would be late because none left after its delivery date, while the
+code wrote that date as the unloading day at the customer and past transports took 4 to 6 days.
 
 Each finding the report hands to the repair plan carries its target: the gestures the step should cost
 after the repair, or the answer it should get. The retest compares with that number (section 6); without

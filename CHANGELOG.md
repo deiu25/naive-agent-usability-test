@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0
+
+Two corrections from the earlier tests: one about when to offer the test, one about checking the report.
+
+- `SKILL.md`: the description offers the test beside a defect diagnosis when users say a screen does not work well without saying how, because the two answer different readings of the complaint. The checklist before hand-over asks for a claim's counts and premises to be checked apart from its label.
+- `references/moderator.md`: a claim can hold a behaviour, a count and a premise, and each gets its own label; confirming the behaviour in the code confirms neither of the others. A conclusion drawn from a data field takes the field's meaning from the code that writes or reads it, never from its name. One report wrote the participant's 5 where the request log held 7, and concluded no order would be late from a date field that held the unloading day.
+- `templates/`: in the table of the participant's claims, a count or a premise gets a row of its own.
+
 ## 1.2.0
 
 Corrections from the retest of the third test's flow, after its repairs.

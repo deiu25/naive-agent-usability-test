@@ -39,7 +39,7 @@ Ar ajuta: {cea mai mica schimbare}. Tinta dupa reparatie: {gesturile pasului, sa
 
 | Afirmatia | Eticheta | Dovada |
 |---|---|---|
-| {afirmatia} | {confirmat / artefact al uneltei / perceptie / neverificat} | {fisier:linie, interogarea, limita uneltei} |
+| {afirmatia; un numar sau o premisa din ea primeste randul ei} | {confirmat / artefact al uneltei / perceptie / neverificat} | {fisier:linie, interogarea, limita uneltei} |
 
 ## Ce a mers bine
 

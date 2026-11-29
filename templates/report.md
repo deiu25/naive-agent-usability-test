@@ -40,7 +40,7 @@ Would help: {the smallest change}. Target after the repair: {the step's gestures
 
 | Claim | Label | Evidence |
 |---|---|---|
-| {the claim} | {confirmed / rig artefact / perception / unverified} | {file:line, the query, the tool's limit} |
+| {the claim; a count or a premise in it gets a row of its own} | {confirmed / rig artefact / perception / unverified} | {file:line, the query, the tool's limit} |
 
 ## What went well
 
