@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.2.0
+
+Corrections from the retest of the third test's flow, after its repairs.
+
+- `references/rig.md`: a clean browser now covers cookies and the rig's server-side sessions, read back empty on the login page before each run. The dry run types every text a step depends on in each variant its records allow: four participants out of four typed a client name without the diacritics the note wrote. A rig reused for a later test or a retest gets its schema checked against the newer code before the dry run. After the last run, the moderator stops what the test started and proves each stop by the port and the process.
+- `references/drivers.md`: closing an agent-browser session and opening it again under the same name keeps the profile and its cookies; the file said the reopened session started empty.
+- `references/moderator.md`: before a retest's runs, the moderator compares a screenshot of every repaired screen with the first test's, at the participants' viewport, re-derives the answer key on the repaired copy, and sets a target for each step the repairs address. The report gives each finding its target when it goes to the repair plan.
+- `scripts/analyze_transcript.py`: the `saved` column holds the path each screenshot's result names, with both drivers, and the files are copied into the run folder's `screenshots/`. On three earlier transcripts the gestures and the log are unchanged.
+- `templates/`: each finding carries its target, and the report names the typed input no participant produced.
+- `SKILL.md`: the checklist before hand-over asks for cookies read back empty, the untyped variants in the report, and nothing left running.
+
+## 1.1.1
+
+Not released on its own; its changes ship in 1.2.0.
+
+- `scripts/analyze_transcript.py`: the per-tool line names the calls as the participant made them, not the default driver's names they are counted as.
+- `references/drivers.md`: on coordinates, the wheel can report a scroll over an area with its own scrollbar while nothing moves, and an option set on the open, such as `idleTimeout`, is lost at the first call made without options.
+
 ## 1.1.0
 
 Corrections from a third test: a month-end finance report in a second application, with the participant driven by agent-browser on coordinates.

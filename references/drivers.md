@@ -38,7 +38,8 @@ participant can see, so the user decides.
   `select:mcp__claude-in-chrome__computer,mcp__claude-in-chrome__tabs_context_mcp,mcp__claude-in-chrome__tabs_close_mcp`.
 - Gestures: `left_click`, `right_click`, `double_click`, `triple_click`, `type`, `key`, `scroll`,
   `left_click_drag`, `hover`, `scroll_to`. Looking: `screenshot`, `zoom`, `wait`.
-- Clean browser: log out, then clear the test origin's `localStorage` and `sessionStorage` on the login page.
+- Clean browser: log out, then on the login page clear the test origin's cookies, `localStorage` and
+  `sessionStorage` and read them back empty (`references/rig.md`, section 2, Browser state).
 - Counting: `scripts/analyze_transcript.py` (default driver).
 - Artefacts for the brief: the table in `references/rig.md`, section 6.
 
@@ -60,9 +61,12 @@ with a data grid.
   screenshot, never CSS, and no cropped screenshots: left unsaid, a participant guesses CSS selectors
   (a dialog body, a table wrapper) to crop and to scroll, which no person can do.
 - Gestures: `click`, `type`, `press`, `scroll`, `back`, `tab_switch`. Looking: `screenshot`, `wait_ms`.
-- Clean browser: close the named session (`agent_browser_close`) and open it again on the logout page; a
-  reopened session starts with an empty profile. Check `localStorage.length` with `agent_browser_eval` as
-  the moderator.
+- Clean browser: closing the named session (`agent_browser_close`) and opening it again under the same
+  name keeps the profile: the open reported `reused: true` with the first open's launch hash, and the
+  first run's session cookie was still on the page. So, as the moderator on the rig's login page, expire
+  every cookie of the origin and clear both storages with `agent_browser_eval`, delete the rig's
+  server-side sessions (a script cannot reach an `HttpOnly` cookie), and read `document.cookie` and
+  `localStorage.length` back empty.
 - Counting: `scripts/analyze_transcript.py --driver agent-browser`.
 - Artefacts, all told in the brief:
   - the number list returned with each screenshot holds elements outside the viewport (a link far below
@@ -89,6 +93,10 @@ agent-browser 0.41 with its headless Chrome.
   `allowedDomains` set to the rig's host and `extraArgs: ["--hide-scrollbars", "false"]` (headless
   screenshots hide scrollbars by default, and a person sees them); then `agent_browser_set_viewport` to a
   laptop size (1366 x 768) and the login page.
+- The participant calls every tool with the session name only. A later call without options keeps
+  `allowedDomains` and `extraArgs` (it reports `reused: true` and the open's launch hash), but not a daemon
+  option such as `idleTimeout` set on the open: that call restarts the background browser with the
+  default options (`restartedBackground: true`, another launch hash, one tab on `about:blank`).
 - Allowed tools: `mcp__agent-browser__agent_browser_` + `screenshot` (no `annotate`, no `selector`),
   `wait_ms`, `mouse_move`, `mouse_down`, `mouse_up`, `mouse_wheel`, `keyboard_type`, `press`, `tab_list`,
   `tab_switch`, `tab_close`; every call with the session name. Forbidden by name: `open`, `click`, `type`,
@@ -100,14 +108,17 @@ agent-browser 0.41 with its headless Chrome.
   gestures carry no element name, so the moderator reads each step's start off a run without a split
   (`references/moderator.md`, section 1); a `START STEP N` line the participant writes as it goes
   (`--step-text`) spares that, but it may arrive only in the final report. Help is counted by hand.
-- Clean browser: as in section 3 (close the named session, open it again on the logout page, check
-  `localStorage.length`).
+- Clean browser: as in section 3 (cookies and both storages cleared by the moderator and read back empty;
+  a close and a reopen alone keep them).
 - Artefacts, all told in the brief:
   - native dropdown lists and a date field's calendar are drawn in the screenshot, but a click on an option
     or a day does not reach them: click the control, then arrows and Enter; digits one by one with `press`
     in a date field, where `keyboard_type` does nothing;
   - `mouse_wheel` scrolls only vertically (it ignores `dx` and a held Shift): a table wider than the
     window moves by dragging its scrollbar, which shows only with `--hide-scrollbars false`;
+  - over an area that scrolls inside the page (its own `overflow-y: auto`, the document no taller than
+    the window), `mouse_wheel` can report `scrolled: true` and deliver a trusted wheel event while nothing
+    moves (`scrollTop` stays 0); observed on one app at last verification;
   - hover text the page draws appears after a `mouse_move`; the browser's own `title` text does not;
   - after an export the browser shows nothing; the request in the rig's log is the evidence;
   - a click costs three calls and a person's one: compare gestures, not calls, with another driver's run.

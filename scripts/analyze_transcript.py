@@ -30,17 +30,21 @@ case-insensitive:
                      closes it. Both ends count as help. Help is counted per step, inside the step totals.
 
 Writes into the run folder:
-  actions.csv            one row per tool call: time, tool, action, description, coordinates, saved,
-                         label, and, with --step or --help-open, the step and the help mark of each gesture
+  actions.csv            one row per tool call: time, tool, action, description, coordinates, saved (the
+                         file a screenshot's result names), label, and, with --step or --help-open, the
+                         step and the help mark of each gesture
   log.md                 every text the participant wrote, in order (its think-aloud log)
   participant-report.md  its final report (the longest text of its handback call), when there is one
+  screenshots/           a copy of every file in the saved column that is still on disk
 and prints a short summary: duration, calls per tool, gestures, the tools used outside the allowed set,
-and the gestures and help per step when asked.
+the screenshot files copied and missing, and the gestures and help per step when asked.
 """
 import csv
 import json
+import ntpath
 import os
 import re
+import shutil
 import sys
 import tempfile
 from collections import Counter
@@ -127,6 +131,27 @@ def annotations(content):
             continue
         names = {"@" + a["ref"]: a.get("name", "") for a in items}
     return names
+
+
+def saved_path(content):
+    """The file a screenshot's result names: agent-browser's response.data.path, Claude in Chrome's
+    "Screenshot saved to:" line (written only with save_to_disk); "" when it names none."""
+    if isinstance(content, str):
+        content = [{"text": content}]
+    for block in content if isinstance(content, list) else []:
+        text = block.get("text", "") if isinstance(block, dict) else ""
+        m = re.search(r"Screenshot saved to: (.+)", text)
+        if m:
+            return m.group(1).strip()
+        if not text.startswith("{"):
+            continue
+        try:
+            path = json.loads(text)["response"]["data"]["path"]
+        except (json.JSONDecodeError, KeyError, TypeError):
+            continue
+        if isinstance(path, str) and path:
+            return path
+    return ""
 
 
 def label_of(name, inp, names):
@@ -238,11 +263,13 @@ def analyze(path, folder, driver="claude-in-chrome", steps=(), help_open=None, h
         if not description and inp.get("action") in ("type", "key"):
             description = str(inp.get("text") or "")[:80]
         point = inp.get("coordinate") or ([raw_inp["x"], raw_inp["y"]] if "x" in raw_inp and "y" in raw_inp else None)
+        shot = raw_name == AB + "screenshot" or (raw_name == BROWSER and raw_inp.get("action") == "screenshot")
+        saved = (saved_path(results.get(b.get("id"))) if shot else "") or ("yes" if inp.get("save_to_disk") else "")
         actions.append({
-            "time": time, "tool": name, "action": inp.get("action", ""),
+            "time": time, "tool": name, "raw_tool": raw_name, "action": inp.get("action", ""),
             "description": description,
             "coordinates": json.dumps(point) if point else "",
-            "saved": "yes" if inp.get("save_to_disk") else "", "label": label, "marker": b.get("_marker", "start"),
+            "saved": saved, "label": label, "marker": b.get("_marker", "start"),
         })
 
     stamps = day_stamps(step_from, min((a["time"] for a in actions if a["time"]), default=""))
@@ -258,6 +285,14 @@ def analyze(path, folder, driver="claude-in-chrome", steps=(), help_open=None, h
     with open(os.path.join(folder, "log.md"), "w", encoding="utf-8") as f:
         for t in texts:
             f.write(t + "\n\n")
+    # The run's evidence comes from its own record, never from a time window over a folder other sessions share.
+    shots = [a["saved"] for a in actions if a["saved"] not in ("", "yes")]
+    copied = 0
+    for p in shots:
+        if os.path.isfile(p):
+            os.makedirs(os.path.join(folder, "screenshots"), exist_ok=True)
+            shutil.copy2(p, os.path.join(folder, "screenshots", ntpath.basename(p)))
+            copied += 1
 
     times = sorted(a["time"] for a in actions if a["time"])
     minutes = None
@@ -275,10 +310,11 @@ def analyze(path, folder, driver="claude-in-chrome", steps=(), help_open=None, h
     assert sum(per_step.values()) == gestures
     return {
         "calls": len(actions), "minutes": minutes, "tool_errors": tool_errors,
-        "per_tool": dict(per_tool), "per_action": dict(per_action.most_common()),
+        "per_tool": dict(Counter(a["raw_tool"] for a in actions)), "per_action": dict(per_action.most_common()),
         "gestures": gestures, "looking": looking, "parts": parts, "texts": len(texts),
         "forbidden": {u: n for u, n in per_tool.items() if u not in ALLOWED},
         "per_step": dict(per_step), "help_per_step": dict(help_per_step),
+        "screenshots": len(shots), "copied": copied,
     }
 
 
@@ -294,6 +330,9 @@ def report(r, folder, split_asked):
         print(f"help gestures per step (inside the step totals): {r['help_per_step']};"
               f" total {sum(r['help_per_step'].values())}")
     print("FORBIDDEN tools used:", r["forbidden"] or "none")
+    print(f"screenshot files named in the transcript: {r['screenshots']}; copied into screenshots/: {r['copied']}"
+          + (f"; NOT ON DISK: {r['screenshots'] - r['copied']} (their paths are in actions.csv, saved)"
+             if r["copied"] < r["screenshots"] else ""))
     print(f"participant texts: {r['texts']}; written in {folder}: actions.csv, log.md"
           " (+ participant-report.md if handed back)")
 
@@ -347,6 +386,8 @@ def selftest():
         plain = analyze(path, os.path.join(d, "run0"))
     if (r["gestures"], r["looking"], r["forbidden"]) != (3, 1, {AB + "snapshot": 1}):
         bad["agent-browser"] = (r["gestures"], r["looking"], r["forbidden"])
+    if any(not t.startswith(AB) for t in r["per_tool"]):  # the per-tool line names the calls as made
+        bad["agent-browser per tool"] = r["per_tool"]
     if plain["gestures"] != 0 or len(plain["forbidden"]) != 6:
         bad["agent-browser without --driver"] = (plain["gestures"], plain["forbidden"])
 
@@ -419,13 +460,42 @@ def selftest():
         r = analyze(path, os.path.join(d, "run"), step_from=[("a", "23:59:00"), ("b", "00:00:05")])
     if r["per_step"] != {"a": 1, "b": 1}:
         bad["--step-from across midnight"] = r["per_step"]
+
+    # Screenshots: the file each driver's result names goes into "saved" and is copied into screenshots/.
+    with tempfile.TemporaryDirectory() as d:
+        ab_png, cic_jpg, gone = (os.path.join(d, n) for n in ("screenshot-1.png", "screenshot-2-0.jpg", "gone.png"))
+        for p in (ab_png, cic_jpg):
+            with open(p, "wb") as f:
+                f.write(b"x")
+        shots = [{"timestamp": "2026-01-05T09:00:00.000Z", "message": {"role": "assistant", "content": [
+                     use(AB + "screenshot", "a1"), use(BROWSER, "c1", action="screenshot", save_to_disk=True),
+                     use(AB + "screenshot", "a2")]}},
+                 {"timestamp": "2026-01-05T09:00:01.000Z", "message": {"role": "user", "content": [
+                     {"type": "tool_result", "tool_use_id": "a1", "content": [{"type": "image"}, {
+                         "type": "text", "text": json.dumps({"exitCode": 0, "response": {"data": {"path": ab_png}}})}]},
+                     {"type": "tool_result", "tool_use_id": "c1", "content": [
+                         {"type": "text", "text": "Successfully captured screenshot"}, {"type": "image"},
+                         {"type": "text", "text": f"Screenshot saved to: {cic_jpg}\nInclude the saved path(s)"}]},
+                     {"type": "tool_result", "tool_use_id": "a2", "content": [
+                         {"type": "text", "text": json.dumps({"response": {"data": {"path": gone}}})}]}]}}]
+        path = os.path.join(d, "t.jsonl")
+        with open(path, "w", encoding="utf-8") as f:
+            for ln in shots:
+                f.write(json.dumps(ln) + "\n")
+        analyze(path, os.path.join(d, "run"), "agent-browser-mouse")
+        with open(os.path.join(d, "run", "actions.csv"), encoding="utf-8") as f:
+            saved = [row["saved"] for row in csv.DictReader(f)]
+        folder = os.path.join(d, "run", "screenshots")
+        copied = sorted(os.listdir(folder)) if os.path.isdir(folder) else []
+    if saved != [ab_png, cic_jpg, gone] or copied != ["screenshot-1.png", "screenshot-2-0.jpg"]:
+        bad["screenshots"] = (saved, copied)
     if bad:
         print("SELFTEST FAILED:", bad)
         return 1
     print("selftest ok: 8 calls, 3 gestures, 2 looking, 1 forbidden tool, 1 tool error, report extracted;"
           " agent-browser: 3 gestures, 1 look, snapshot forbidden; steps with re-entry and help: 1/6/3, help 3/2;"
           " coordinates: 6 gestures (click, drag and hover once each), steps 3/3 from marker lines;"
-          " steps from times: 1/2, and 1/1 across midnight")
+          " steps from times: 1/2, and 1/1 across midnight; screenshots: 3 paths read, the 2 on disk copied")
     return 0
 
 

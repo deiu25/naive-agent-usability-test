@@ -34,7 +34,7 @@ In the order of the flow. "Both" = it happened in both runs.
 {What happened, with the screenshot.} {The label: confirmed (file:line or the query) / perception: the
 agent believed..., the application does... / unverified: what would settle it.}
 
-Would help: {the smallest change}.
+Would help: {the smallest change}. Target after the repair: {the step's gestures, or the answer}.
 
 ## The agent's claims, checked
 
@@ -55,6 +55,8 @@ Would help: {the smallest change}.
 - **The agent is not a person.** It reads the whole screen and is patient. Where it got stuck, a person
   gets stuck too. Where it got through, a person can still get lost.
 - **One scenario:** {what was not tried}.
+- **Input the agents did not type:** {the variants of a typed text no participant produced, read from the
+  transcript, and whether the moderator's dry run tried them}.
 - **Speed cannot be judged** on the test copy.
 - **Why the real users avoid the flow** is not in this test.
 

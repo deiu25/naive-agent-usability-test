@@ -33,7 +33,7 @@ In ordinea drumului. "Ambele" = s-a intamplat in ambele rulari.
 {Ce s-a intamplat, cu captura.} {Eticheta: confirmat (fisier:linie sau interogarea) / perceptie: agentul a
 crezut..., aplicatia face... / neverificat: ce ar lamuri.}
 
-Ar ajuta: {cea mai mica schimbare}.
+Ar ajuta: {cea mai mica schimbare}. Tinta dupa reparatie: {gesturile pasului, sau raspunsul}.
 
 ## Afirmatiile agentului, verificate
 
@@ -54,6 +54,8 @@ Ar ajuta: {cea mai mica schimbare}.
 - **Agentul nu e om.** Citeste tot ecranul si are rabdare. Unde s-a blocat el, se blocheaza si un om. Unde a
   trecut el, un om se poate inca pierde.
 - **Un singur scenariu:** {ce n-a fost incercat}.
+- **Text pe care agentii nu l-au tastat:** {variantele unui text tastat pe care niciun participant nu le-a
+  produs, citite din transcript, si daca proba moderatorului le-a incercat}.
 - **Viteza nu se poate judeca** pe copia de test.
 - **De ce oamenii ocolesc fluxul** nu se vede in acest test.
 

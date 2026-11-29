@@ -24,9 +24,11 @@ python -I -X utf8 <skill dir>/scripts/analyze_transcript.py [--driver agent-brow
 
 It writes `actions.csv` (one row per tool call, with each gesture's label and, when asked, its step and
 help mark), `log.md` (the participant's own text in order) and `participant-report.md` (its final report),
-and prints the duration, the calls per tool, the gestures, the gestures and help per step, and the tools
-outside the allowed set. Run it once without `--step` and `--help-*` to read the labels before writing
-the patterns.
+copies into `screenshots/` every screenshot file the transcript names (the `saved` column: the path in
+each screenshot's result; with Claude in Chrome only the ones saved to disk), and prints the duration, the
+calls per tool, the gestures, the gestures and help per step, the tools outside the allowed set, and the
+screenshot files it could not find on disk. Run it once without `--step` and `--help-*` to read the labels
+before writing the patterns.
 
 - **Gestures** are click, type, key, scroll, drag and hover. Screenshot, zoom and wait are looking, not
   doing. The gesture count from the script is the number the report uses. The participant's own count
@@ -102,9 +104,30 @@ Your own sentences get the check the participant's claims get: a number, a durat
 report carries its source (the router log line, the query, `file:line`), and a sentence with none is
 checked or cut before the hand-over.
 
+Each finding the report hands to the repair plan carries its target: the gestures the step should cost
+after the repair, or the answer it should get. The retest compares with that number (section 6); without
+one it shows only a direction.
+
 ## 6. Retest
 
 After repairs: the same brief, the same snapshot, new participants; two runs for the final retest.
+
+Before the runs, on the repaired rig:
+
+- **The schema** the refreshed code reads, checked against the rig (`references/rig.md`, section 4).
+- **The layout**: a screenshot of every screen the repairs changed, at the participants' viewport,
+  compared with the same screen in the baseline runs' screenshots: overflow, wrapping, clipped labels,
+  an element pushed below the fold. A regression found there is a finding of the repair, whether or not
+  a participant meets it. A repair once pushed a search box past its panel's edge: the moderator's own
+  dry-run screenshot showed it, nobody looked, and one participant of two mentioned it.
+- **The answer key**, re-derived on the repaired rig. A repair that makes hidden evidence visible can
+  change what a careful participant answers: once item dates moved from hover text into the detail,
+  both participants answered 12 where the key said 7, and 12 was right under the question's literal
+  reading. Record each newly acceptable answer with its source.
+- **The targets**, one per step the repairs address, set with the repair plan (section 5); a plan that
+  set none gets them now, before any run is read.
+
+Reading the runs:
 
 - Re-derive the step split before counting: the repairs may have added a shortcut into a later step
   (a link from an earlier screen) or moved a step's evidence into an earlier one. List each step's entry

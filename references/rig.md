@@ -30,6 +30,9 @@ copied data and test passwords):
     runs/<date>-<n>/        participant-report.md, actions.csv, log.md, verify-run.txt, screenshots/
 ```
 
+The counting script fills `screenshots/` from the paths the transcript names (`references/moderator.md`,
+section 1), never by file time from the driver's screenshot folder, which other sessions write to as well.
+
 A second flow of the same app gets its own subfolder with the same layout (`<app> UX/<flow>/01-usage.md`,
 `02-…`, `new-hire-test/`); rig scripts both tests share (clone, copy, app start) stay in the first test's
 `sandbox/` and are called from there, while sample, snapshot, reset and verify-run are per test.
@@ -84,9 +87,12 @@ Build each item from the code path of the ticket's steps, not from the list of p
   own backup file, or a second test of the same app overwrites the first one's snapshot without an error.
   Restoring the snapshot as a second database lets the verify-run compare every table (row count and
   checksum), which catches a write the ticket never mentions.
-- **Browser state**: the app may keep filters, columns or tabs in `localStorage` / `sessionStorage`. Log
-  out and clear the test origin's storage before every run, or the second participant inherits the
-  first one's settings.
+- **Browser state**: the app may keep a session, filters, columns or tabs in cookies, `localStorage` or
+  `sessionStorage`. Before every run log out, clear all three for the test origin and read them back
+  empty on the login page (`document.cookie`, both storage lengths): closing and reopening a browser
+  session can keep the profile, cookies included (`references/drivers.md`). A script cannot reach an
+  `HttpOnly` cookie, so delete the rig's server-side sessions too; the old cookie then points at nothing.
+  Otherwise the second participant inherits the first one's login or settings.
 
 ## 3. The ticket
 
@@ -127,6 +133,19 @@ Before the first participant, with the participant's account, in the rig:
 4. Read the timestamps of every row the dry run wrote against the clock you saw.
 5. Run the verify-run query, then the reset script, then the verify-run query again: it must show the
    snapshot state.
+6. Type every text a step depends on (a search, a code, a name) in each variant its records allow
+   (diacritics, case, spacing), with the participant's driver. Participants rewrite what they copy from
+   the ticket: four out of four typed a client name without the diacritics the ticket wrote, so a
+   variant they never type is tested only here. The report lists the variants no participant typed,
+   read from the transcript.
+
+**A rig reused for a later test or a retest** gets the screens' newer code copied in. Before the dry run,
+diff the old and the new code of the flow's path for table and column names, check each against the
+rig's schema (`INFORMATION_SCHEMA` or the stack's equivalent), add what is missing, and take a new
+snapshot under the new test's own backup names, so the earlier test's snapshot stays as it was. Refreshed
+code once read three columns and, the next time, two tables the copied schema lacked: every request of a
+ticket step would have failed. A retest adds the layout and the answer key (`references/moderator.md`,
+section 6).
 
 The dry run may use an isolated automation browser (it keeps the participant's browser free and reaches
 the network panel): it proves data, errors and rights, not what a screenshot shows. A finding from it that
@@ -135,8 +154,9 @@ snapshot read right after a click can predate a reload: wait for the element, no
 
 ## 5. Launching a run
 
-1. Reset the database to the snapshot; start the app copy; log out in the browser; clear the test
-   origin's `localStorage` and `sessionStorage` on the login page.
+1. Reset the database to the snapshot; start the app copy; log out in the browser; on the login page
+   clear the test origin's cookies, `localStorage` and `sessionStorage`, delete the rig's server-side
+   sessions, and read the three stores back empty (section 2, Browser state).
 2. The participant's browser connected and on the rig's machine, its request to the rig seen in the
    server log (`references/drivers.md`, section 1); no other session using it (one run at a time).
 3. Launch a fresh subagent with the filled brief as its whole prompt. Write down its agent id: its
@@ -144,7 +164,14 @@ snapshot read right after a click can predate a reload: wait for the element, no
 4. Do not message the participant while it runs. When it returns, save nothing from memory: run the
    verify-run query into `runs/<date>-<n>/verify-run.txt` and the counting script on the
    transcript into the same folder (`references/moderator.md`).
-5. The second run uses a new subagent, after a new reset and a new storage clear.
+5. The second run uses a new subagent, after a new reset and a new browser clear (step 1).
+6. After the last run of the session, stop what the test started. Stop, not delete: the rig's files and
+   snapshot stay for the retest. Close the participant's browser session with the driver's own close
+   call (Claude in Chrome: its tabs only, never the user's browser). Prove the app copy and the database
+   container stopped by state, never by the stop command's result: the port no longer listening and its
+   process gone (`Get-NetTCPConnection -LocalPort N`, `lsof -i :N`), the container exited. Stopping the
+   shell that launched a server can leave the server running: a stopped background launcher reported
+   success while the app copy still listened on its port.
 
 ## 6. Rig artefacts the participant must be told about
 
