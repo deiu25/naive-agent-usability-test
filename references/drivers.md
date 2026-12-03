@@ -90,7 +90,8 @@ with a data grid.
     container; the participant falls back on clicking inside and pressing PageDown. Find in the dry run
     how each scrolling container of the flow moves with the allowed calls, and write it in the brief;
   - a ref taken before the page redraws part of itself fails as "stale ref": the participant must take a
-    new screenshot, so a redraw costs it a gesture a person would not spend.
+    new screenshot, so a redraw costs it a gesture a person would not spend;
+  - a PDF shown in the browser ends the session: section 4, the same artefact.
 
 ## 4. agent-browser on coordinates
 
@@ -131,6 +132,13 @@ agent-browser 0.41 with its headless Chrome.
     moves (`scrollTop` stays 0); observed on one app at last verification;
   - hover text the page draws appears after a `mouse_move`; the browser's own `title` text does not;
   - after an export the browser shows nothing; the request in the rig's log is the evidence;
+  - a PDF shown in the browser (a link to it, or its address) restarts the headless browser with an empty
+    profile: the call succeeds, fails or times out, and the next one reports `launched: true` with one tab
+    on `about:blank`; the login, every cookie and `localStorage` are gone, and the run with them. A PDF of
+    a few hundred bytes does it; the same calls without a PDF keep `launched: false`. Applies to section 3
+    too, same browser. The brief then says not to open documents: the participant writes which one it
+    would open and what it would look for there, the moderator opens it after the run, and a step that
+    needs what the document says is reported as not tested with this driver;
   - a click costs three calls and a person's one: compare gestures, not calls, with another driver's run.
 
 ## 5. Another driver

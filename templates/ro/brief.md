@@ -8,7 +8,9 @@ e greu de lucrat in aplicatie. Un blocaj descris cinstit valoreaza mai mult deca
 
 {rolul}, angajat de azi la {firma}, {ce face firma, intr-o propozitie}. Ai {ani} ani de {domeniu} la alta
 firma: stii {ce stie un om din domeniu: termenii de meserie, fara nume din aplicatie}. N-ai vazut niciodata
-aplicatia firmei si nu te-a instruit nimeni. {De ce n-ai pe cine intreba.} Lucrezi pe un laptop.
+aplicatia firmei si nu te-a instruit nimeni. {De ce n-ai pe cine intreba.} Lucrezi pe un laptop. {Doar ce
+stie si ce a lucrat: cuvintele despre abilitate schimba vorbele raportului, nu gandirea participantului
+(references/rig.md, sectiunea 3).}
 
 ## Ce ai primit
 

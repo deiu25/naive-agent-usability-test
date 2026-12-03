@@ -51,8 +51,9 @@ Ar ajuta: {cea mai mica schimbare}. Tinta dupa reparatie: {gesturile pasului, sa
 
 ## Ce nu spune testul
 
-- **Agentul nu e om.** Citeste tot ecranul si are rabdare. Unde s-a blocat el, se blocheaza si un om. Unde a
-  trecut el, un om se poate inca pierde.
+- **Agentul nu e om.** Citeste tot ecranul, are rabdare si gandeste cat modelul din spatele lui, orice
+  abilitate i-ar da persona. Unde s-a blocat el, se blocheaza si un om. Unde a trecut el, un om se poate inca
+  pierde; o persona scrisa mai putin capabila nu schimba asta.
 - **Un singur scenariu:** {ce n-a fost incercat}.
 - **Text pe care agentii nu l-au tastat:** {variantele unui text tastat pe care niciun participant nu le-a
   produs, citite din transcript, si daca proba moderatorului le-a incercat}.

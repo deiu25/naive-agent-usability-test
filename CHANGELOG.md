@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.0
+
+Two corrections from a test on finished records, where the participant could open each record's PDF.
+
+- `references/drivers.md`: with agent-browser, a PDF shown in the browser, by a link or by its address, restarts the headless browser with an empty profile. The next call reports `launched: true` with one tab on `about:blank`, and the login, every cookie and `localStorage` are gone. A PDF of a few hundred bytes does it, and the same calls without a PDF keep the session. The brief then tells the participant not to open documents but to write which one it would open and what it would look for, and a step that needs what the document says is reported as not tested with this driver.
+- `references/rig.md`: the moderator dry run opens one of each thing the flow opens besides its screens (a document, a print view, a download, a new window) with the participant's driver, and reads the session's state after it. The persona sets what the participant knows, never how well it reasons: a participant written as slow or weak with numbers still infers what the model infers. A request for a less able participant is answered with that, and with what can be lowered: years in the trade, trade terms.
+- `templates/`: the persona slot carries that note for the moderator, and the report's "The agent is not a person" says the agent reasons as well as its model whatever ability its persona was given.
+
 ## 1.4.0
 
 Corrections from a first test on a Node.js and PostgreSQL app whose flow continues in a terminal.

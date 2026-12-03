@@ -106,7 +106,11 @@ Build each item from the code path of the ticket's steps, not from the list of p
 
 Start from `templates/brief.md` and fill every slot:
 
-- **Persona**: years of experience in the domain, none in this app, nobody to ask, a plain device.
+- **Persona**: years of experience in the domain, none in this app, nobody to ask, a plain device. A
+  persona sets what the participant knows, never how well it reasons: written as slow or weak with
+  numbers, it still infers what the model infers and only writes its report in plainer words. When the
+  user asks for a less able participant, say so, and offer what can be lowered: fewer years in the trade,
+  trade terms it does not know. Write no ability words into the brief.
 - **Task**: the manager's note with the real record numbers and the outcome wanted, in the words the
   business uses. Before saving, extract the visible texts of the flow's views and scripts (text between
   tags, string literals) and search the persona and the note for each, word-bounded, case and diacritics
@@ -146,6 +150,11 @@ Before the first participant, with the participant's account, in the rig:
    the ticket: four out of four typed a client name without the diacritics the ticket wrote, so a
    variant they never type is tested only here. The report lists the variants no participant typed,
    read from the transcript.
+7. Open one of each thing the flow opens besides its screens (a PDF or other document shown in the
+   browser, a print view, a download, a new window) with the participant's driver, then read the
+   session's state: a driver can lose the whole session on one content type (`references/drivers.md`,
+   section 4). What does not survive goes into the brief as a tool limit, with what the participant does
+   instead.
 
 **A rig reused for a later test or a retest** gets the screens' newer code copied in. Before the dry run,
 diff the old and the new code of the flow's path for table and column names, check each against the

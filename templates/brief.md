@@ -10,7 +10,8 @@ than a task finished by luck.
 {role}, hired today at {company}, {what the company does, in one sentence}. You have {years} years of
 {domain} at another company: you know {what a person of the trade knows: trade terms, no names from the
 application}. You have never seen this company's application and nobody has trained you. {Why there is
-nobody to ask.} You work on a laptop.
+nobody to ask.} You work on a laptop. {Knowledge and experience only: ability words change the report's
+wording, not the participant's reasoning (references/rig.md, section 3).}
 
 ## What you were given
 
