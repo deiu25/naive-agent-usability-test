@@ -23,12 +23,13 @@ python -I -X utf8 <skill dir>/scripts/analyze_transcript.py [--driver agent-brow
 ```
 
 It writes `actions.csv` (one row per tool call, with each gesture's label and, when asked, its step and
-help mark), `log.md` (the participant's own text in order) and `participant-report.md` (its final report),
-copies into `screenshots/` every screenshot file the transcript names (the `saved` column: the path in
-each screenshot's result; with Claude in Chrome only the ones saved to disk), and prints the duration, the
-calls per tool, the gestures, the gestures and help per step, the tools outside the allowed set, and the
-screenshot files it could not find on disk. Run it once without `--step` and `--help-*` to read the labels
-before writing the patterns.
+help mark), `log.md` (the participant's own text in order), `participant-report.md` (its final report) and
+`summary.txt` (what it prints), copies into `screenshots/` every screenshot file the transcript names (the
+`saved` column: the path in each screenshot's result; with Claude in Chrome only the ones saved to disk),
+and prints the driver, the participant's model as the transcript records it, the duration, the calls per
+tool, the gestures, the gestures and help per step, the tools outside the allowed set, and the screenshot
+files it could not find on disk. Run it once without `--step` and `--help-*` to read the labels before
+writing the patterns.
 
 - **Gestures** are click, type, key, scroll, drag and hover. Screenshot, zoom and wait are looking, not
   doing. The gesture count from the script is the number the report uses. The participant's own count
@@ -41,11 +42,13 @@ before writing the patterns.
   with agent-browser. On coordinates (`--driver agent-browser-mouse`) gestures carry no element name, so
   plan on time boundaries: run the script once without a split, read the first gesture of each step off
   `actions.csv` by time and point (the click on the step's first element), and give each as
-  `--step-from NAME=HH:MM:SS` (its UTC time column). The `START STEP N` line the brief asks for
-  (`--step-text "START STEP (\d+)"`) saves that work only when the participant writes it as it goes; in
-  the first coordinate runs both participants wrote it in their final report alone. Help is counted by
-  hand there, from the journal lines that name the help. The participant's step summaries are a fallback
-  only when they carry timestamps: a participant that writes its log at the end leaves none. With any
+  `--step-from NAME=HH:MM:SS` (its UTC time column; `HH:MM:SS.mmm` when two steps meet inside one
+  second). The `START STEP N` line the brief asks for (`--step-text "START STEP (\d+)"`) saves that work
+  only when the participant writes it as it goes; in the first coordinate runs both participants wrote it
+  in their final report alone. Help is marked by time there: one `--help-time HH:MM:SS-HH:MM:SS` per
+  stretch the participant's journal says it spent in the help, from its first to its last gesture there
+  in `actions.csv` (UTC, both ends included). The participant's step summaries are a fallback only when
+  they carry timestamps: a participant that writes its log at the end leaves none. With any
   driver, split by time when the steps share their way in (one menu, list or record page leads to every
   step) or a step's only element of its own is its last gesture: an element split then counts each step's
   navigation to the step before it. Take each step's first gesture after the previous step's outcome (a
@@ -59,9 +62,12 @@ before writing the patterns.
   labelled like a claim (section 3).
 - **Help is its own column.** Actions spent reading in-app help are counted apart from actions spent
   searching on screen. Name the help's open and close elements before the runs too (`--help-open`,
-  `--help-close`; an Escape key also closes); the script counts help per step, inside the step totals,
-  so no help number is rebuilt by hand. Help read before the first gesture is the participant's style:
-  two participants differ there more than a fix moves the number.
+  `--help-close`; an Escape key also closes; on coordinates, `--help-time`); the script counts help per
+  step, inside the step totals, so no help number is rebuilt by hand. Never rebuild the step split or the
+  help count in a side script either: a second counter drifts on the first gesture kind it forgets (one
+  left out drags and lost 3 of 69 gestures), and a comparison then measures the two counters. Help read
+  before the first gesture is the participant's style: two participants differ there more than a fix
+  moves the number.
 - **Forbidden tools**: the script must print none. A run that used one keeps its report, but the steps
   where it used the tool are void.
 
@@ -129,10 +135,16 @@ one it shows only a direction.
 
 ## 6. Retest
 
-After repairs: the same brief, the same snapshot, new participants; two runs for the final retest.
+After repairs: the same brief, the same snapshot, the same driver and the same participant model, new
+participants; two runs for the final retest.
 
 Before the runs, on the repaired rig:
 
+- **The participant's model and driver**, read from the baseline runs' `summary.txt` (for a baseline
+  counted without one, from the `model` field of its transcript's assistant lines), never from memory of
+  the session: one retest was pinned to the model the moderator remembered for the baseline, and the
+  baseline transcripts showed another. The retest launch names that model
+  (`references/rig.md`, section 5).
 - **The schema** the refreshed code reads, checked against the rig (`references/rig.md`, section 4).
 - **The layout**: a screenshot of every screen the repairs changed, at the participants' viewport,
   compared with the same screen in the baseline runs' screenshots: overflow, wrapping, clipped labels,
@@ -148,6 +160,8 @@ Before the runs, on the repaired rig:
 
 Reading the runs:
 
+- Compare each run's `summary.txt` model and driver with the baseline's before any number: a difference
+  is a confound, named in the retest conclusion beside the numbers it touches.
 - Re-derive the step split before counting: the repairs may have added a shortcut into a later step
   (a link from an earlier screen) or moved a step's evidence into an earlier one. List each step's entry
   elements again, the old ones plus every new shortcut and the elements of a return to an earlier step

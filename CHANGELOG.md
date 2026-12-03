@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.0
+
+Two corrections from a retest on coordinates, compared step by step with its baseline.
+
+- `scripts/analyze_transcript.py`: `--help-time HH:MM:SS-HH:MM:SS` (repeatable, both ends included, across midnight too) marks help by time with any driver, so help is counted per step on coordinates, where gestures carry no element name and `--help-open` matches nothing. `--step-from` and `--help-time` also take milliseconds (`HH:MM:SS.mmm`), for two steps that meet inside one second. The summary's first line names the driver and the participant's model as the transcript records it, and the summary is also written to `summary.txt` in the run folder.
+- `references/moderator.md`: on coordinates help is marked with `--help-time`, and neither the step split nor the help count is rebuilt in a side script: one that left out drags lost 3 of 69 gestures. A retest holds the driver and the participant's model equal too, read from the baseline runs' `summary.txt`, never from memory: a retest pinned to the model the moderator remembered for its baseline ran on another model than the baseline. Each run's `summary.txt` is compared with the baseline's before any number, and a difference is named as a confound.
+- `references/rig.md`: the participant's model is named in the launch, never inherited from the main session, whose model can change between a test and its retest.
+- `SKILL.md`, `references/drivers.md`, `templates/`: the retest keeps the ticket, the snapshot, the driver and the model; the report's Retest section says what was held equal.
+
 ## 1.5.0
 
 Two corrections from a test on finished records, where the participant could open each record's PDF.

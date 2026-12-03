@@ -118,7 +118,7 @@ agent-browser 0.41 with its headless Chrome.
 - Counting: `scripts/analyze_transcript.py --driver agent-browser-mouse --step-from NAME=HH:MM:SS ...`. The
   gestures carry no element name, so the moderator reads each step's start off a run without a split
   (`references/moderator.md`, section 1); a `START STEP N` line the participant writes as it goes
-  (`--step-text`) spares that, but it may arrive only in the final report. Help is counted by hand.
+  (`--step-text`) spares that, but it may arrive only in the final report. Help: `--help-time` ranges.
 - Clean browser: as in section 3 (cookies and both storages cleared by the moderator and read back empty;
   a close and a reopen alone keep them).
 - Artefacts, all told in the brief:

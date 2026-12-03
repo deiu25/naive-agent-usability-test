@@ -3,7 +3,7 @@ name: naive-agent-usability-test
 description: "Usability test: a context-free agent does a new employee's job in a web app. For a new-hire or first-day test, where new people get stuck, a flow in gestures, or a retest after UX fixes. Not for bug hunting, expert reviews or proving a code change. Offer it beside a defect diagnosis when users say a screen works badly without saying how, since the two answer different readings of the complaint. Any stack: the agent uses an isolated copy through screenshots, mouse and keyboard only; you moderate, count its gestures and check every claim against code and data."
 license: MIT
 metadata:
-  version: "1.5.0"
+  version: "1.6.0"
   author: "Andrei Badulescu and contributors"
   source: "https://github.com/deiu25/naive-agent-usability-test"
   requires: "binary:python>=3.10"
@@ -40,8 +40,8 @@ a human participant. For those, and before switching driver, say so and ask.
    against the snapshot.
 7. **Label every claim** of the participant against code and data (`references/moderator.md`).
 8. **Report** with `templates/report.md`: the plain story, step 1's use in a few lines, then the tables.
-9. **Retest** after repairs with the same ticket and snapshot, compare step by step, and take the
-   real-use measure of step 1 again a few weeks after the last deploy.
+9. **Retest** after repairs with the same ticket, snapshot, driver and participant model, compare step
+   by step, and take the real-use measure of step 1 again a few weeks after the last deploy.
 
 ## Rules for every run
 

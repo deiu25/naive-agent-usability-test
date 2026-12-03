@@ -68,6 +68,8 @@ Ar ajuta: {cea mai mica schimbare}. Tinta dupa reparatie: {gesturile pasului, sa
 | Ajutor citit inainte de primul gest | {n} | {n} | {n} | |
 | Total (din transcript) | {n} | {n} | {n} | {n} |
 
+- La fel ca la reper: biletul, snapshotul, driverul si modelul participantului ({modelul}, din `summary.txt`
+  al fiecarei rulari). {Sau: ce a diferit, ca factor care se amesteca in cifrele pe care le atinge.}
 - {Pasii care au coborat si reparatia care explica fiecare.}
 - {Pasii care au urcat sau au ramas peste tinta: de ce.}
 - {Diferenta dintre cele doua rulari: cat variaza un agent.}

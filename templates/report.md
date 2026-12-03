@@ -69,6 +69,8 @@ Would help: {the smallest change}. Target after the repair: {the step's gestures
 | Help read before the first gesture | {n} | {n} | {n} | |
 | Total (from the transcript) | {n} | {n} | {n} | {n} |
 
+- Held equal with the baseline: the ticket, the snapshot, the driver and the participant's model
+  ({model}, from each run's `summary.txt`). {Or: what differed, a confound beside the numbers it touches.}
 - {The steps that fell, and the repair that explains each.}
 - {The steps that rose or stayed above target: why.}
 - {The difference between the two runs: how much one agent varies.}

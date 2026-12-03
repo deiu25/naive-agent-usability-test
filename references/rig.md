@@ -27,7 +27,7 @@ copied data and test passwords):
     README.md               how to rebuild and rerun the test, its limits
     brief.md                the ticket (from templates/brief.md)
     sandbox/                clone, copy, sample, snapshot, reset, verify-run scripts
-    runs/<date>-<n>/        participant-report.md, actions.csv, log.md, verify-run.txt, screenshots/
+    runs/<date>-<n>/        participant-report.md, actions.csv, log.md, summary.txt, verify-run.txt, screenshots/
 ```
 
 The counting script fills `screenshots/` from the paths the transcript names (`references/moderator.md`,
@@ -176,8 +176,12 @@ snapshot read right after a click can predate a reload: wait for the element, no
    sessions, and read the three stores back empty (section 2, Browser state).
 2. The participant's browser connected and on the rig's machine, its request to the rig seen in the
    server log (`references/drivers.md`, section 1); no other session using it (one run at a time).
-3. Launch a fresh subagent with the filled brief as its whole prompt. Write down its agent id: its
-   transcript is `~/.claude/projects/<project>/<session>/subagents/agent-<id>.jsonl`.
+3. Launch a fresh subagent with the filled brief as its whole prompt and its model named in the launch
+   (Claude Code: the Agent tool's `model`), never inherited: a main session switched to another model
+   launches default subagents on the new one, and a retest runs on the baseline's model
+   (`references/moderator.md`, section 6). Write down its agent id: its transcript is
+   `~/.claude/projects/<project>/<session>/subagents/agent-<id>.jsonl`; the counting script writes the
+   model the transcript records, and the driver, into the run's `summary.txt`.
 4. Do not message the participant while it runs. When it returns, save nothing from memory: run the
    verify-run query into `runs/<date>-<n>/verify-run.txt` and the counting script on the
    transcript into the same folder (`references/moderator.md`).
