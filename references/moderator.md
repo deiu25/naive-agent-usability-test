@@ -115,12 +115,14 @@ the two runs' totals is the size of the noise; say it next to any comparison.
 
 ## 5. The report
 
-Fill `templates/report.md`. Its order matters: the plain story (what the task was, did they finish, where
-they got stuck, in sentences a manager reads) before any table; then the use measured in step 1, in a
-few lines that say which flow the test aims at and why, its queries and tables left in the step 1 file
-(the reader came for what the test found); then cost per step; then the places where a new person gets
-lost, in the order of the flow, each with its evidence and "what would help"; then what went well; then
-what the test does not show.
+Fill `templates/report.md`. Its order matters, because the reader comes for two lists, what is wrong and
+what to do about it: "In short" in two to four lines (did they finish, did they decide correctly, what the
+problems cost); then the problems found, one numbered line each, in plain words, with what it cost; then
+what to improve, one numbered item per change with its gain, its cost, the problem it answers and its
+target, ordered by gain; then the questions that block a change. Only after these come how the test ran
+and the use measured in step 1, in a few lines that say which flow the test aims at and why (its queries
+and tables stay in the step 1 file); then cost per step; then each problem in detail, in the order of the
+flow, with its evidence and label; then what went well; then what the test does not show.
 
 Your own sentences get the check the participant's claims get: a number, a duration or a "correct" in the
 report carries its source (the router log line, the query, `file:line`), and a sentence with none is

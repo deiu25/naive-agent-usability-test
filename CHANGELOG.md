@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.0
+
+Two corrections from a test whose participants hit a context compaction mid-run, and from the reader of its report.
+
+- `scripts/analyze_transcript.py`: lines of type `api-request-blob` are skipped. After a compaction the transcript holds the request sent again, with no timestamp and under the same tool call ids, and the script counted those calls a second time, as gestures with an empty time that a time split put in whichever step it chose. On two real runs the gesture count fell by 4 and by 6, to the count made by hand. The summary says how many replayed calls it left out.
+- `templates/report.md`, `templates/ro/raport.md`: the report opens with the two lists its reader comes for. "In short" in two to four lines, then "Problems found" (one numbered line each, with what it cost), "What to improve" (one numbered change each, with its gain, its cost, the problem it answers and its target, ordered by gain) and "To decide". How the test ran, the use from step 1, the cost tables and each problem in detail follow. A reader of the old order, method and cost first, could not tell from the report what was wrong or what to fix.
+- `references/moderator.md` section 5 and `SKILL.md` step 8 state the same order.
+
 ## 1.6.0
 
 Two corrections from a retest on coordinates, compared step by step with its baseline.

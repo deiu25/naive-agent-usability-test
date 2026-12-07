@@ -233,7 +233,7 @@ def split(actions, steps=(), help_open=None, help_close=None, by_text=False, ste
 def analyze(path, folder, driver="claude-in-chrome", steps=(), help_open=None, help_close=None, step_text=None,
             step_from=(), help_time=()):
     os.makedirs(folder, exist_ok=True)
-    uses, results, texts, tool_errors, marker, models = [], {}, [], 0, "start", Counter()
+    uses, results, texts, tool_errors, marker, models, replayed = [], {}, [], 0, "start", Counter(), 0
     with open(path, encoding="utf-8") as f:
         for raw in f:
             raw = raw.strip()
@@ -244,6 +244,9 @@ def analyze(path, folder, driver="claude-in-chrome", steps=(), help_open=None, h
             except json.JSONDecodeError:
                 continue
             role, content = blocks(line)
+            if line.get("type") == "api-request-blob":  # after a compaction: the request re-sent, untimed, same ids
+                replayed += sum(1 for b in content if isinstance(b, dict) and b.get("type") == "tool_use")
+                continue
             if role == "assistant" and (line.get("message") or {}).get("model"):
                 models[line["message"]["model"]] += 1  # the model that ran, whatever the launch asked for
             for b in content:
@@ -327,7 +330,8 @@ def analyze(path, folder, driver="claude-in-chrome", steps=(), help_open=None, h
     assert gestures + parts + looking == per_tool.get(BROWSER, 0)
     assert sum(per_step.values()) == gestures
     return {
-        "driver": driver, "models": dict(models), "calls": len(actions), "minutes": minutes, "tool_errors": tool_errors,
+        "driver": driver, "models": dict(models), "calls": len(actions), "replayed": replayed, "minutes": minutes,
+        "tool_errors": tool_errors,
         "per_tool": dict(Counter(a["raw_tool"] for a in actions)), "per_action": dict(per_action.most_common()),
         "gestures": gestures, "looking": looking, "parts": parts, "texts": len(texts),
         "forbidden": {u: n for u, n in per_tool.items() if u not in ALLOWED},
@@ -340,7 +344,8 @@ def report(r, folder, split_asked):
     duration = f"{r['minutes']:.0f} minutes" if r["minutes"] is not None else "unknown"
     out = [f"driver: {r['driver']}; participant model (assistant lines per model, from the transcript):"
            f" {r['models'] or 'none recorded'}",
-           f"tool calls: {r['calls']}; duration: {duration}; tool errors: {r['tool_errors']}",
+           f"tool calls: {r['calls']}; duration: {duration}; tool errors: {r['tool_errors']}"
+           f"; replayed calls not counted (api-request-blob lines): {r['replayed']}",
            f"per tool: {r['per_tool']}",
            f"browser actions: {r['per_action']}",
            f"gestures (click, type, key, scroll, drag, hover): {r['gestures']}; looking and waiting: {r['looking']}"
@@ -376,6 +381,9 @@ def selftest():
         {"timestamp": "2026-01-05T09:03:00.000Z", "message": {"role": "assistant", "content": [
             use(BROWSER, action="type", text="TEST-123"), use(BROWSER, action="scroll"),
             use(BROWSER, action="wait"), use("Read", file_path="app.js")]}},
+        {"type": "api-request-blob", "message": {"role": "assistant", "content": [  # a compaction's replay
+            {"type": "text", "text": "1. [Sign-in] I want: to get in"},
+            use(BROWSER, action="left_click", coordinate=[10, 20])]}},
         {"timestamp": "2026-01-05T09:10:00.000Z", "message": {"role": "assistant", "content": [
             use("SubagentHandback", summary="ok", report="Final report: every step done, 3 gestures.")]}},
         "not json",
@@ -386,7 +394,7 @@ def selftest():
             for ln in lines:
                 f.write((ln if isinstance(ln, str) else json.dumps(ln)) + "\n")
         r = analyze(path, os.path.join(d, "run"))
-        expected = {"calls": 8, "gestures": 3, "looking": 2, "tool_errors": 1, "texts": 1,
+        expected = {"calls": 8, "replayed": 1, "gestures": 3, "looking": 2, "tool_errors": 1, "texts": 1,
                     "forbidden": {"Read": 1}, "minutes": 10.0, "models": {"claude-test-1": 1}}
         bad = {k: (r[k], v) for k, v in expected.items() if r[k] != v}
         with open(os.path.join(d, "run", "participant-report.md"), encoding="utf-8") as f:
@@ -540,7 +548,8 @@ def selftest():
     if bad:
         print("SELFTEST FAILED:", bad)
         return 1
-    print("selftest ok: 8 calls, 3 gestures, 2 looking, 1 forbidden tool, 1 tool error, report extracted,"
+    print("selftest ok: 8 calls (1 replayed call not counted), 3 gestures, 2 looking, 1 forbidden tool, 1 tool error,"
+          " report extracted,"
           " model and driver in summary.txt;"
           " agent-browser: 3 gestures, 1 look, snapshot forbidden; steps with re-entry and help: 1/6/3, help 3/2;"
           " coordinates: 6 gestures (click, drag and hover once each), steps 3/3 from marker lines;"

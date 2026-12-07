@@ -5,11 +5,30 @@ a {role}, with only the screen, the mouse and the keyboard.
 
 ## In short
 
+{Two to four lines: did they finish, did they decide correctly, what the problems cost in one sentence. A
+gesture is one click, one typed text, one key or one scroll, counted from the transcript.}
+
+## Problems found
+
+1. {The problem, in the person's words} ({both / run X}): {what it cost: gestures, a wrong decision}. Detail:
+   {N} under "Where a new person gets lost".
+
+## What to improve
+
+Ordered by gain.
+
+1. {The change.} Gain: {the gestures or the error it removes}. Cost: {its size}. Answers problem {N}. Target
+   after the repair: {the step's gestures, or the answer}.
+
+## To decide
+
+- {A question that blocks a change, and who answers it.} {Or: none.}
+
+## How the test ran
+
 - **The task:** {what had to be done, in the note's words}.
 - **Runs:** {how many, with how many agents, how long each took, how many gestures from the transcript}.
   {Which one is valid end to end, and why.}
-- **What worked:** {the short steps, in plain words}.
-- **What is missing:** {where a person gets lost, in one sentence}.
 
 The test ran on an isolated copy of the application, with the data from {source, date}. {Production was
 only read.}
@@ -27,14 +46,12 @@ Gestures are counted from the transcript ({tool}). The agent's own count: {n}. {
 
 ## Where a new person gets lost
 
-In the order of the flow. "Both" = it happened in both runs.
+In the order of the flow, numbered as in "Problems found". "Both" = it happened in both runs.
 
 ### {N}. {The title, in the person's words} ({both / run X})
 
 {What happened, with the screenshot.} {The label: confirmed (file:line or the query) / perception: the
 agent believed..., the application does... / unverified: what would settle it.}
-
-Would help: {the smallest change}. Target after the repair: {the step's gestures, or the answer}.
 
 ## The agent's claims, checked
 

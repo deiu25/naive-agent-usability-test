@@ -5,11 +5,30 @@
 
 ## Pe scurt
 
+{Doua-patru randuri: au terminat, au decis corect, cat au costat problemele, intr-o propozitie. Un gest e un
+clic, un text tastat, o tasta sau o derulare, numarat din transcript.}
+
+## Probleme gasite
+
+1. {Problema, in cuvintele omului} ({ambele / rularea X}): {ce a costat: gesturi, o decizie gresita}. Detaliu:
+   {N} la "Unde se pierde un om nou".
+
+## Ce e de imbunatatit
+
+In ordinea castigului.
+
+1. {Schimbarea.} Castig: {gesturile sau greseala pe care o scoate}. Cost: {cat de mare e}. Raspunde la
+   problema {N}. Tinta dupa reparatie: {gesturile pasului, sau raspunsul}.
+
+## De hotarat
+
+- {O intrebare care blocheaza o schimbare, si cine raspunde.} {Sau: nimic.}
+
+## Cum a rulat testul
+
 - **Sarcina:** {ce era de facut, in cuvintele biletului}.
 - **Rulari:** {cate, cu cati agenti, cat a durat fiecare, cate gesturi din transcript}. {Care e valabila
   cap-coada si de ce.}
-- **Ce a mers:** {pasii scurti, in cuvinte simple}.
-- **Ce lipseste:** {unde se pierde omul, intr-o propozitie}.
 
 Testul a rulat pe o copie izolata a aplicatiei, cu datele din {sursa, data}. {Productia a fost doar citita.}
 
@@ -26,14 +45,12 @@ Gesturile sunt numarate din transcript ({unealta}). Numaratoarea agentului: {n}.
 
 ## Unde se pierde un om nou
 
-In ordinea drumului. "Ambele" = s-a intamplat in ambele rulari.
+In ordinea drumului, numerotate ca la "Probleme gasite". "Ambele" = s-a intamplat in ambele rulari.
 
 ### {N}. {Titlul, in cuvintele omului} ({ambele / rularea X})
 
 {Ce s-a intamplat, cu captura.} {Eticheta: confirmat (fisier:linie sau interogarea) / perceptie: agentul a
 crezut..., aplicatia face... / neverificat: ce ar lamuri.}
-
-Ar ajuta: {cea mai mica schimbare}. Tinta dupa reparatie: {gesturile pasului, sau raspunsul}.
 
 ## Afirmatiile agentului, verificate
 
