@@ -63,7 +63,9 @@ driver le inlocuiesti cu sectiunea lui din references/drivers.md; restul regulil
   - un tab nou deschis de aplicatie ramane in spatele tabului tau, desi la un om ar veni singur in fata:
     verifica cu `tabs_context_mcp` dupa un click care poate deschide un tab;
   - textul care apare la trecerea cu mouse-ul nu se vede in capturi: unde ai fi avut nevoie de o explicatie,
-    scrie "aveam nevoie de o explicatie aici", nu "nu exista explicatie".
+    scrie "aveam nevoie de o explicatie aici", nu "nu exista explicatie";
+  - {Doar cand pagina e marita pentru o latime ingusta (references/drivers.md, sectiunea 2):} pagina e
+    marita intentionat, ca sa arate la {latimea, de exemplu a unui telefon}: las-o asa cum e.
 - Economiseste memoria: cand doar verifici ca s-a schimbat ceva, fa captura cu `scale: 0.5`. Captura
   intreaga sau `zoom` doar cand trebuie sa citesti.
 - Dupa un click care incarca ceva, asteapta 1-2 secunde inainte de captura.

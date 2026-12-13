@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.8.0
+
+Four corrections from a navigation retest at a phone width on a reused rig, and from the plan that first scheduled it.
+
+- `SKILL.md` step 5, `references/drivers.md` section 1: a run needs the user present to keep the default driver's window in front, or a driver the user chose beforehand that runs without them. A plan that names the test settles which before it is approved. One plan promised the test as a verification step, and the session that reached the step ran unattended and could do neither.
+- `references/drivers.md` section 2: before the first run, the moderator reads `innerWidth`, `screenX` and `outerWidth` in the page after `resize_window`, which reported success three times while nothing changed (the window was minimized, then maximized). Chrome stops near 670 px of outer width, so a phone viewport needs page zoom on the rig's origin, set by the user, recorded in the report and reset after the last run. `templates/brief.md` and `templates/ro/brief.md` tell the participant the page is zoomed on purpose.
+- `references/rig.md`: a router that rewrites response bodies keeps each replaced string's byte length and strips `If-None-Match`, `If-Modified-Since` and `ETag`. An address shortened by two bytes broke a Next.js page whose text named the site (React error 412 under a 200), and the browser kept the broken copy on a 304. The dry run opens a page whose text names the production address and reads the console, not only the status.
+- `scripts/analyze_transcript.py`: each tool call id counts once, at its first occurrence, whatever line repeats it, beside the skip of `api-request-blob` lines from 1.7.0; the summary counts the repeats with the replayed calls. A run counted before 1.7.0 reported 31 gestures, 3 of them calls the transcript held a second time without a timestamp. `references/moderator.md` section 1: a row of `actions.csv` with an empty time is a counting defect, resolved before any number is used.
+
 ## 1.7.0
 
 Two corrections from a test whose participants hit a context compaction mid-run, and from the reader of its report.

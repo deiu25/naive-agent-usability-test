@@ -3,11 +3,11 @@ name: naive-agent-usability-test
 description: "Usability test: a context-free agent does a new employee's job in a web app. For a new-hire or first-day test, where new people get stuck, a flow in gestures, or a retest after UX fixes. Not for bug hunting, expert reviews or proving a code change. Offer it beside a defect diagnosis when users say a screen works badly without saying how, since the two answer different readings of the complaint. Any stack: the agent uses an isolated copy through screenshots, mouse and keyboard only; you moderate, count its gestures and check every claim against code and data."
 license: MIT
 metadata:
-  version: "1.7.0"
+  version: "1.8.0"
   author: "Andrei Badulescu and contributors"
   source: "https://github.com/deiu25/naive-agent-usability-test"
   requires: "binary:python>=3.10"
-  core_max_lines: "115"
+  core_max_lines: "116"
 ---
 
 # Naive-agent usability test
@@ -35,7 +35,8 @@ a human participant. For those, and before switching driver, say so and ask.
 3. **Write the ticket** from `templates/brief.md`: real records, business words, no screen or button names.
 4. **Dry run as the moderator**: perform every ticket step once in the rig, with the participant's
    account, before any participant starts.
-5. **Run twice**, each time from the reset snapshot with a clean browser and a fresh participant.
+5. **Run twice**, each time from the reset snapshot with a clean browser and a fresh participant. A run
+   needs the user present or a driver they chose: ask in the plan (`references/drivers.md`, section 1).
 6. **Count** gestures from each transcript (`scripts/analyze_transcript.py`) and diff the database
    against the snapshot.
 7. **Label every claim** of the participant against code and data (`references/moderator.md`).

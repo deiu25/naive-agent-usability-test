@@ -37,6 +37,13 @@ returned the image alone.
 If the default driver is not available, say so and ask before switching: the driver changes what the
 participant can see, so the user decides.
 
+A run needs the user in one of two ways, and a plan that names the test settles which before it is
+approved. Either the user is present at a stated time to keep the default driver's window in front
+(section 2), or the user chose beforehand a driver that runs without them, knowing what it distorts:
+agent-browser (sections 3 and 4) or another isolated automation browser, such as chrome-devtools in
+isolated mode (section 5). Left to the step, the question can meet an unattended session, which can do
+neither: the default driver needs the window, and a switch needs the user's yes.
+
 ## 2. Claude in Chrome (default)
 
 - Allowed tools: `mcp__claude-in-chrome__computer`, `mcp__claude-in-chrome__tabs_context_mcp`,
@@ -50,6 +57,14 @@ participant can see, so the user decides.
 - Window: the participant's browser window stays in front and unminimized for the whole run, and nobody
   clicks in it; a hidden window freezes screenshots and the run stalls. Ask the user for it before the
   first run.
+- Viewport: before the first run, after `resize_window`, read `innerWidth`, `screenX` and `outerWidth` in
+  the page as the moderator (`javascript_tool`): the resize reports success while nothing changes. A
+  minimized window (`screenX` near -32000) or a maximized one ignores it, and only the user can restore
+  it. Chrome stops near 670 px of outer width (a 659 px viewport at last verification), so for a narrower
+  viewport, such as a phone layout, ask the user for page zoom on the rig's origin (the width at 100%
+  divided by the zoom: 659 px at 125% read 527), record the viewport in the report, and ask the user to
+  reset the zoom after the last run, since Chrome keeps it for the origin. The brief then tells the
+  participant the page is zoomed on purpose.
 - Counting: `scripts/analyze_transcript.py` (default driver).
 - Artefacts for the brief: the table in `references/rig.md`, section 6.
 
