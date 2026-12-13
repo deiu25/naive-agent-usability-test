@@ -65,7 +65,9 @@ another driver, replace them with its section of references/drivers.md; the othe
   - a new tab opened by the application stays behind your tab, although for a person it would come to the
     front: check with `tabs_context_mcp` after a click that may open a tab;
   - text that appears on mouse-over does not show in screenshots: where you needed an explanation, write
-    "I needed an explanation here", not "there is no explanation".
+    "I needed an explanation here", not "there is no explanation";
+  - {Only when the page is zoomed for a narrow viewport (references/drivers.md, section 2):} the page is
+    zoomed on purpose, to show it at {the width, for example a phone's}: leave the zoom as it is.
 - Save memory: when you only check that something changed, take the screenshot with `scale: 0.5`. A full
   screenshot or `zoom` only when you have to read.
 - After a click that loads something, wait 1-2 seconds before the screenshot.

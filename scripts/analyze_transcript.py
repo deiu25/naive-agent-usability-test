@@ -234,6 +234,7 @@ def analyze(path, folder, driver="claude-in-chrome", steps=(), help_open=None, h
             step_from=(), help_time=()):
     os.makedirs(folder, exist_ok=True)
     uses, results, texts, tool_errors, marker, models, replayed = [], {}, [], 0, "start", Counter(), 0
+    seen = set()  # tool_use ids already counted
     with open(path, encoding="utf-8") as f:
         for raw in f:
             raw = raw.strip()
@@ -252,7 +253,10 @@ def analyze(path, folder, driver="claude-in-chrome", steps=(), help_open=None, h
             for b in content:
                 if not isinstance(b, dict):
                     continue
-                if b.get("type") == "tool_use":
+                if b.get("type") == "tool_use" and b.get("id") and b["id"] in seen:
+                    replayed += 1  # the same call written again: its first occurrence counts
+                elif b.get("type") == "tool_use":
+                    seen.add(b.get("id"))
                     uses.append((line.get("timestamp", ""), b))
                     b["_marker"] = marker  # the step the participant's last marker line named
                 elif b.get("type") == "tool_result":
@@ -345,7 +349,7 @@ def report(r, folder, split_asked):
     out = [f"driver: {r['driver']}; participant model (assistant lines per model, from the transcript):"
            f" {r['models'] or 'none recorded'}",
            f"tool calls: {r['calls']}; duration: {duration}; tool errors: {r['tool_errors']}"
-           f"; replayed calls not counted (api-request-blob lines): {r['replayed']}",
+           f"; replayed calls not counted (api-request-blob lines, repeated call ids): {r['replayed']}",
            f"per tool: {r['per_tool']}",
            f"browser actions: {r['per_action']}",
            f"gestures (click, type, key, scroll, drag, hover): {r['gestures']}; looking and waiting: {r['looking']}"
@@ -545,6 +549,21 @@ def selftest():
         copied = sorted(os.listdir(folder)) if os.path.isdir(folder) else []
     if saved != [ab_png, cic_jpg, gone] or copied != ["screenshot-1.png", "screenshot-2-0.jpg"]:
         bad["screenshots"] = (saved, copied)
+
+    # A call written twice under its id, the copy without a timestamp: counted once, no row with an empty time.
+    twice = [{"timestamp": "2026-01-05T09:00:00.000Z", "message": {"role": "assistant", "content": [
+                 use(BROWSER, "t1", action="scroll")]}},
+             {"type": "assistant", "message": {"role": "assistant", "content": [use(BROWSER, "t1", action="scroll")]}}]
+    with tempfile.TemporaryDirectory() as d:
+        path = os.path.join(d, "t.jsonl")
+        with open(path, "w", encoding="utf-8") as f:
+            for ln in twice:
+                f.write(json.dumps(ln) + "\n")
+        r = analyze(path, os.path.join(d, "run"))
+        with open(os.path.join(d, "run", "actions.csv"), encoding="utf-8") as f:
+            times = [row["time"] for row in csv.DictReader(f)]
+    if (r["gestures"], r["replayed"], times) != (1, 1, ["2026-01-05T09:00:00.000Z"]):
+        bad["repeated call id"] = (r["gestures"], r["replayed"], times)
     if bad:
         print("SELFTEST FAILED:", bad)
         return 1
@@ -554,7 +573,7 @@ def selftest():
           " agent-browser: 3 gestures, 1 look, snapshot forbidden; steps with re-entry and help: 1/6/3, help 3/2;"
           " coordinates: 6 gestures (click, drag and hover once each), steps 3/3 from marker lines;"
           " steps from times: 1/2 with help 2 by time, 1/1 with help 1 across midnight, 1/1 inside one second;"
-          " screenshots: 3 paths read, the 2 on disk copied")
+          " screenshots: 3 paths read, the 2 on disk copied; a call repeated under its id counted once")
     return 0
 
 

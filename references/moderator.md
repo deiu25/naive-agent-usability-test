@@ -32,9 +32,11 @@ files it could not find on disk. Run it once without `--step` and `--help-*` to 
 writing the patterns.
 
 - **Gestures** are click, type, key, scroll, drag and hover. Screenshot, zoom and wait are looking, not
-  doing. The gesture count from the script is the number the report uses. The participant's own count
-  usually differs (it counts tab closes, its own log lines, or guesses); report both when they differ by
-  more than a few and say which one the tables use.
+  doing. The gesture count from the script is the number the report uses. A row of `actions.csv` with an
+  empty time is a counting defect, resolved before any number is used: an earlier version of the script
+  counted twice each call the transcript repeated without a timestamp. The participant's own count usually
+  differs (it counts tab closes, its own log lines, or guesses); report both when they differ by more than
+  a few and say which one the tables use.
 - **Per step**: before the runs, name for each step the first element only that step uses (a menu item,
   a button); the step starts at the first gesture on it, and a gesture on an earlier step's element takes
   the count back there. Write each as `--step NAME=REGEX` on the `label` column: the participant's own

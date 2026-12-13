@@ -74,7 +74,13 @@ Build each item from the code path of the ticket's steps, not from the list of p
 - **Browser-side outbound**: the participant's browser fetches what the pages name, so search the served
   pages and static files for absolute URLs to production hosts (an icon, a logo, a link). Rewrite them in
   the router's responses and, where the driver allows it, restrict the browser to the rig's host
-  (`references/drivers.md`); prove it once with a harmless outside host, never with production.
+  (`references/drivers.md`); prove it once with a harmless outside host, never with production. A rewrite
+  of response bodies keeps each replaced string's byte length (pad it, never shorten or lengthen it; a
+  port written with leading zeros pads an address: `http://localhost:003000`): frameworks embed
+  length-prefixed payloads (a Next.js page's RSC chunks, some JSON streams), and an address shortened by
+  two bytes broke every page whose text named the site, with React error 412 under a 200. A rewriting
+  router also strips `If-None-Match` and `If-Modified-Since` on the way up and `ETag` on the way down: the
+  upstream validator describes the body before the rewrite, and the browser kept its broken copy on a 304.
 - **Accounts**: one test account with the rights row of the real operator the test imitates, copied
   from every table the menu and the flow read, not only the flow's own. With several real operators, copy
   the one who has every right the ticket needs and the fewest rights outside the flow, and name the other
@@ -155,6 +161,10 @@ Before the first participant, with the participant's account, in the rig:
    session's state: a driver can lose the whole session on one content type (`references/drivers.md`,
    section 4). What does not survive goes into the brief as a tool limit, with what the participant does
    instead.
+8. Through the router, open at least one page whose text names the production address (a guide or a help
+   page that quotes a link) and read the browser console, not only the HTTP status: a page the rewrite
+   broke answered 200 and showed its error only on screen and in the console (section 2, Browser-side
+   outbound).
 
 **A rig reused for a later test or a retest** gets the screens' newer code copied in. Before the dry run,
 diff the old and the new code of the flow's path for table and column names, check each against the
