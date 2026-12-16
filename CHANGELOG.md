@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.0
+
+One correction from a retest whose brief gave the participant the test account's password.
+
+- `scripts/analyze_transcript.py`: a value the brief gives in backticks after "password" or "parola", in the participant's prompt or in a later user message, is written as `<secret>` in `actions.csv`, `log.md` and `participant-report.md`. The summary counts the passwords found and the replacements made. Before, the password the participant typed reached the run folder: on a synthetic transcript it came out in all three files, and on both real transcripts of one retest it came out twice in `actions.csv`, in the `description` and `label` columns. On those two transcripts nothing else changed: `log.md` and `participant-report.md` came out identical.
+
 ## 1.8.0
 
 Four corrections from a navigation retest at a phone width on a reused rig, and from the plan that first scheduled it.

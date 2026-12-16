@@ -47,6 +47,8 @@ Writes into the run folder:
 and prints a short summary: the driver, the participant's model as the transcript records it, duration,
 calls per tool, gestures, the tools used outside the allowed set, the screenshot files copied and missing,
 and the gestures and help per step when asked.
+A value the brief (the participant's own prompt, or a later user message) gives in backticks after
+"password" or "parola" is written as <secret> in every one of these files; the summary counts them.
 """
 import contextlib
 import csv
@@ -92,6 +94,8 @@ AGENT_BROWSER_MOUSE = {
     "tab_close": ("mcp__claude-in-chrome__tabs_close_mcp", ""),
 }
 PART = "part"
+# The test account's password as the brief gives it: never written into the run folder.
+SECRET = re.compile(r"(?i)\b(?:password|parol[aă])\W{0,3}`([^`\n]+)`")
 
 
 def mouse_actions(uses):
@@ -234,6 +238,7 @@ def analyze(path, folder, driver="claude-in-chrome", steps=(), help_open=None, h
             step_from=(), help_time=()):
     os.makedirs(folder, exist_ok=True)
     uses, results, texts, tool_errors, marker, models, replayed = [], {}, [], 0, "start", Counter(), 0
+    secrets = set()
     seen = set()  # tool_use ids already counted
     with open(path, encoding="utf-8") as f:
         for raw in f:
@@ -269,6 +274,19 @@ def analyze(path, folder, driver="claude-in-chrome", steps=(), help_open=None, h
                         m = step_text.search(text_line)
                         if m:
                             marker = m.group(1) if m.groups() else m.group(0)
+                elif b.get("type") == "text" and role == "user":
+                    secrets.update(v for v in SECRET.findall(b.get("text", "")) if v.strip())
+
+    mask = re.compile("|".join(map(re.escape, sorted(secrets, key=len, reverse=True)))) if secrets else None
+    masked = 0
+
+    def hide(s):
+        nonlocal masked
+        if mask is None or not isinstance(s, str):
+            return s
+        s, n = mask.subn("<secret>", s)
+        masked += n
+        return s
 
     actions, names = [], {}
     pointer = mouse_actions(uses) if driver == "agent-browser-mouse" else {}
@@ -281,7 +299,7 @@ def analyze(path, folder, driver="claude-in-chrome", steps=(), help_open=None, h
         if name == "SubagentHandback":
             report = max((v for v in inp.values() if isinstance(v, str)), key=len, default="")
             with open(os.path.join(folder, "participant-report.md"), "w", encoding="utf-8") as r:
-                r.write(report + "\n")
+                r.write(hide(report) + "\n")
         description = inp.get("action_summary") or ""
         if not description and inp.get("action") in ("type", "key"):
             description = str(inp.get("text") or "")[:80]
@@ -306,10 +324,10 @@ def analyze(path, folder, driver="claude-in-chrome", steps=(), help_open=None, h
     with open(os.path.join(folder, "actions.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
         w.writeheader()
-        w.writerows(actions)
+        w.writerows({k: hide(v) for k, v in a.items()} for a in actions)
     with open(os.path.join(folder, "log.md"), "w", encoding="utf-8") as f:
         for t in texts:
-            f.write(t + "\n\n")
+            f.write(hide(t) + "\n\n")
     # The run's evidence comes from its own record, never from a time window over a folder other sessions share.
     shots = [a["saved"] for a in actions if a["saved"] not in ("", "yes")]
     copied = 0
@@ -340,7 +358,7 @@ def analyze(path, folder, driver="claude-in-chrome", steps=(), help_open=None, h
         "gestures": gestures, "looking": looking, "parts": parts, "texts": len(texts),
         "forbidden": {u: n for u, n in per_tool.items() if u not in ALLOWED},
         "per_step": dict(per_step), "help_per_step": dict(help_per_step),
-        "screenshots": len(shots), "copied": copied,
+        "screenshots": len(shots), "copied": copied, "secrets": len(secrets), "masked": masked,
     }
 
 
@@ -363,7 +381,9 @@ def report(r, folder, split_asked):
             + (f"; NOT ON DISK: {r['screenshots'] - r['copied']} (their paths are in actions.csv, saved)"
                if r["copied"] < r["screenshots"] else ""),
             f"participant texts: {r['texts']}; written in {folder}: actions.csv, log.md, summary.txt"
-            " (+ participant-report.md if handed back)"]
+            " (+ participant-report.md if handed back)",
+            f"passwords the brief gives (in backticks after password / parola): {r['secrets']};"
+            f" written as <secret> in those files: {r['masked']} times"]
     print("\n".join(out))
     # The run folder keeps the model and driver: a retest weeks later copies them from here.
     with open(os.path.join(folder, "summary.txt"), "w", encoding="utf-8") as f:
@@ -550,6 +570,25 @@ def selftest():
     if saved != [ab_png, cic_jpg, gone] or copied != ["screenshot-1.png", "screenshot-2-0.jpg"]:
         bad["screenshots"] = (saved, copied)
 
+    # The password the brief gives never reaches a file the script writes: typed, said, or handed back.
+    pw = "Pa55-word!x"
+    brief = [{"timestamp": "2026-01-05T09:00:00.000Z", "message": {"role": "user", "content":
+              f"- Your account: user `tester`, password `{pw}`."}},
+             {"timestamp": "2026-01-05T09:00:01.000Z", "message": {"role": "assistant", "content": [
+                 {"type": "text", "text": f"I type {pw} into the password box"},
+                 use(BROWSER, action="type", text=pw), use("SubagentHandback", report=f"Signed in with {pw}.")]}}]
+    with tempfile.TemporaryDirectory() as d:
+        path = os.path.join(d, "t.jsonl")
+        with open(path, "w", encoding="utf-8") as f:
+            for ln in brief:
+                f.write(json.dumps(ln) + "\n")
+        r = analyze(path, os.path.join(d, "run"))
+        written = ""
+        for n in ("actions.csv", "log.md", "participant-report.md"):
+            with open(os.path.join(d, "run", n), encoding="utf-8") as f:
+                written += f.read()
+    if pw in written or (r["secrets"], r["masked"], written.count("<secret>")) != (1, 4, 4):
+        bad["password masked"] = (pw in written, r["secrets"], r["masked"], written.count("<secret>"))
     # A call written twice under its id, the copy without a timestamp: counted once, no row with an empty time.
     twice = [{"timestamp": "2026-01-05T09:00:00.000Z", "message": {"role": "assistant", "content": [
                  use(BROWSER, "t1", action="scroll")]}},
@@ -573,7 +612,8 @@ def selftest():
           " agent-browser: 3 gestures, 1 look, snapshot forbidden; steps with re-entry and help: 1/6/3, help 3/2;"
           " coordinates: 6 gestures (click, drag and hover once each), steps 3/3 from marker lines;"
           " steps from times: 1/2 with help 2 by time, 1/1 with help 1 across midnight, 1/1 inside one second;"
-          " screenshots: 3 paths read, the 2 on disk copied; a call repeated under its id counted once")
+          " screenshots: 3 paths read, the 2 on disk copied; the brief's password written as <secret> 4 times;"
+          " a call repeated under its id counted once")
     return 0
 
 
